@@ -18,7 +18,36 @@
   .screen { display: none; }
   .screen.active { display: block; }
 
-  /* ================= СЕТКА: 4 ФИКСИРОВАННЫЕ КОЛОНКИ КАК В ИГРЕ ================= */
+  /* ================= ФИЛЬТРЫ ================= */
+  .filters {
+    max-width: 1720px; margin: 0 auto 22px;
+    background: rgba(0,0,0,.35);
+    border: 1px solid #2a443e; border-radius: 10px;
+    padding: 14px 18px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .f-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .f-label {
+    font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
+    color: #9fc7ba; width: 84px; flex-shrink: 0;
+  }
+  .chip {
+    padding: 5px 12px; border-radius: 20px; font-size: 13px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid #3a5a52; color: #cfe3dc;
+    cursor: pointer; user-select: none; transition: all .12s;
+  }
+  .chip:hover { border-color: #6fae9e; }
+  .chip.on {
+    background: linear-gradient(135deg, #2f9e44, #1d6f3f);
+    border-color: #58c96f; color: #fff;
+    box-shadow: 0 0 10px rgba(64,200,100,.35);
+  }
+  .pos-chip { width: 34px; text-align: center; padding: 5px 0; font-weight: 800; }
+  .f-count { font-size: 13px; color: #9fc7ba; }
+  .f-count b { color: #ffd700; }
+
+  /* ================= СЕТКА ================= */
   .grid-wrap {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -37,15 +66,13 @@
   }
   .attr-dot {
     width: 20px; height: 20px; border-radius: 50%;
-    flex-shrink: 0;
-    box-shadow: 0 0 8px rgba(0,0,0,.6);
+    flex-shrink: 0; box-shadow: 0 0 8px rgba(0,0,0,.6);
   }
   .attr-str { background: radial-gradient(circle at 35% 30%, #ff7a63, #b52a1f); }
   .attr-agi { background: radial-gradient(circle at 35% 30%, #d3e878, #7f9c1f); }
   .attr-int { background: radial-gradient(circle at 35% 30%, #7fd2f5, #1c6fbd); }
   .attr-all { background: radial-gradient(circle at 35% 30%, #8fe6a0, #2e8f45); }
 
-  /* внутри группы — ровно 6 карточек в ряд, как на скрине */
   .col-grid {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -54,35 +81,20 @@
   @media (max-width: 640px) { .col-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
   .hero-card {
-    position: relative;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: transform .12s, filter .12s;
+    position: relative; border-radius: 4px; cursor: pointer;
+    transition: transform .12s, filter .12s, opacity .2s;
   }
   .hero-card img {
     width: 100%; aspect-ratio: 256/144;
     object-fit: cover; object-position: center top;
-    border-radius: 4px;
-    display: block;
-    background: #1a2c28;
+    border-radius: 4px; display: block; background: #1a2c28;
   }
   .hero-card:hover {
     transform: translateY(-3px) scale(1.06);
-    filter: brightness(1.25);
-    z-index: 2;
+    filter: brightness(1.25); z-index: 2;
   }
-  .hero-card.sel {
-    outline: 3px solid #ffd700;
-    z-index: 3;
-    filter: brightness(1.3);
-    animation: pulse .5s infinite alternate;
-  }
-  @keyframes pulse {
-    from { box-shadow: 0 0 8px rgba(255,215,0,.4); }
-    to   { box-shadow: 0 0 26px rgba(255,215,0,.9); }
-  }
+  .hero-card.dim { opacity: .22; }
 
-  /* стрелка сложности */
   .cpx {
     position: absolute; left: 4px; bottom: 3px;
     display: flex; flex-direction: column; align-items: center;
@@ -99,13 +111,10 @@
 
   .random-row { text-align: center; margin: 34px 0 10px; }
   .random-btn {
-    padding: 17px 52px;
-    font-size: 21px; font-weight: 800; letter-spacing: 2px;
+    padding: 17px 52px; font-size: 21px; font-weight: 800; letter-spacing: 2px;
     color: #fff; text-transform: uppercase;
     background: linear-gradient(135deg, #2f9e44, #1d6f3f);
-    border: 2px solid #58c96f;
-    border-radius: 10px;
-    cursor: pointer;
+    border: 2px solid #58c96f; border-radius: 10px; cursor: pointer;
     box-shadow: 0 0 30px rgba(64,200,100,.35);
     transition: transform .12s, filter .12s;
   }
@@ -117,35 +126,23 @@
   /* ================= РУЛЕТКА ================= */
   #roulette {
     position: fixed; inset: 0; z-index: 20;
-    display: none;
-    align-items: center; justify-content: center;
-    background: rgba(4,10,9,.92);
-    backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center;
+    background: rgba(4,10,9,.92); backdrop-filter: blur(6px);
   }
   #roulette.open { display: flex; }
 
   .r-stage { text-align: center; }
   .r-frame {
-    position: relative;
-    width: 360px; height: 202px;
-    margin: 0 auto 20px;
-    border-radius: 8px;
-    border: 2px solid #3a5a52;
-    overflow: hidden;
-    background: #0a1512;
+    position: relative; width: 360px; height: 202px;
+    margin: 0 auto 20px; border-radius: 8px;
+    border: 2px solid #3a5a52; overflow: hidden; background: #0a1512;
     box-shadow: 0 0 60px rgba(64,200,100,.25), inset 0 0 40px rgba(0,0,0,.7);
   }
-  .r-frame img {
-    position: absolute; inset: 0;
-    width: 100%; height: 100%;
-    object-fit: cover;
-  }
+  .r-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .r-frame::after {
-    content: '';
-    position: absolute; top: 0; bottom: 0; width: 40%;
+    content: ''; position: absolute; top: 0; bottom: 0; width: 40%;
     background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,.10) 50%, transparent 100%);
-    animation: sheen .6s linear infinite;
-    pointer-events: none;
+    animation: sheen .6s linear infinite; pointer-events: none;
   }
   @keyframes sheen { from { left: -50%; } to { left: 110%; } }
 
@@ -161,12 +158,10 @@
 
   .r-label {
     font-size: 14px; letter-spacing: 3px;
-    text-transform: uppercase; color: #9fc7ba;
-    margin-bottom: 14px;
+    text-transform: uppercase; color: #9fc7ba; margin-bottom: 14px;
   }
   .r-name {
-    font-size: 32px; font-weight: 900;
-    text-transform: uppercase; letter-spacing: 2px;
+    font-size: 32px; font-weight: 900; text-transform: uppercase; letter-spacing: 2px;
     color: #ffd700; min-height: 40px;
     text-shadow: 0 0 20px rgba(255,215,0,.4);
     opacity: 0; transition: opacity .25s;
@@ -186,19 +181,40 @@
     min-height: 90vh;
     display: flex; flex-direction: column;
     align-items: center; justify-content: center;
-    text-align: center;
-    gap: 10px;
+    text-align: center; gap: 12px;
   }
   .d-attrrow {
     display: flex; align-items: center; justify-content: center;
-    gap: 10px; margin-bottom: 6px;
+    gap: 10px;
   }
   .d-diamonds { letter-spacing: 3px; color: #cfd8d4; font-size: 16px; }
+  .d-attk { font-size: 14px; color: #cfd8d4; }
+
+  .d-positions { display: flex; gap: 8px; justify-content: center; }
+  .pos-badge {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 16px; color: #fff;
+    background: rgba(255,255,255,.08);
+    border: 1px solid #3a5a52;
+  }
+  .pos-badge.p1 { border-color: #ff7a63; color: #ff9c8a; }
+  .pos-badge.p2 { border-color: #c77fe8; color: #ddaeff; }
+  .pos-badge.p3 { border-color: #e8b34a; color: #ffd07a; }
+  .pos-badge.p4 { border-color: #58c96f; color: #8fe6a0; }
+  .pos-badge.p5 { border-color: #58a8c9; color: #8ad2f0; }
+
+  .d-roles { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .d-roles span {
+    padding: 3px 10px; font-size: 12px;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 4px;
+  }
 
   .d-name {
     font-size: clamp(36px, 6vw, 72px);
-    font-weight: 900;
-    text-transform: uppercase; letter-spacing: 3px;
+    font-weight: 900; text-transform: uppercase; letter-spacing: 3px;
     color: #fff; line-height: 1.05;
     text-shadow: 0 0 30px rgba(0,0,0,.8);
     animation: fadeUp .5s ease;
@@ -209,8 +225,7 @@
   }
 
   .d-art {
-    height: min(60vh, 540px);
-    max-width: 90vw;
+    height: min(52vh, 480px); max-width: 90vw;
     object-fit: contain; object-position: bottom;
     filter: drop-shadow(0 0 80px rgba(30,220,120,.15));
     animation: artIn .7s cubic-bezier(.2,.7,.3,1);
@@ -220,7 +235,7 @@
     to   { opacity: 1; transform: scale(1); }
   }
 
-  .d-buttons { display: flex; gap: 14px; margin-top: 26px; justify-content: center; }
+  .d-buttons { display: flex; gap: 14px; margin-top: 16px; justify-content: center; }
   .d-buttons button {
     padding: 12px 30px; border-radius: 8px;
     font-size: 16px; font-weight: 700; letter-spacing: 1px;
@@ -244,6 +259,23 @@
 
 <div id="gridScreen" class="screen active">
   <div id="loadMsg">Загружаем героев...</div>
+
+  <div class="filters">
+    <div class="f-group">
+      <span class="f-label">Позиция</span>
+      <div id="posBtns" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    </div>
+    <div class="f-group">
+      <span class="f-label">Роли</span>
+      <div id="roleBtns" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    </div>
+    <div class="f-group">
+      <span class="f-label">Атака</span>
+      <div id="atkBtns" style="display:flex;gap:6px"></div>
+    </div>
+    <div class="f-count">Под фильтры попало: <b id="fCount">0</b></div>
+  </div>
+
   <div class="grid-wrap" id="gridWrap"></div>
   <div class="random-row">
     <button class="random-btn" id="randomBtn">Случайный выбор</button>
@@ -256,8 +288,11 @@
     <div class="d-attrrow">
       <span class="attr-dot" id="dAttrDot"></span>
       <span class="d-diamonds" id="dDots"></span>
+      <span class="d-attk" id="dAtk"></span>
     </div>
+    <div class="d-positions" id="dPositions"></div>
     <h1 class="d-name" id="dName"></h1>
+    <div class="d-roles" id="dRoles"></div>
     <img id="dArt" class="d-art" alt="">
     <div class="d-buttons">
       <button id="againBtn">🎲 Ещё раз</button>
@@ -276,20 +311,77 @@
 
 <script>
 /* ============================================================
-   БЛОК НАСТРОЕК — здесь вы добавляете и убираете героев
+   НАСТРОЙКИ
    ============================================================ */
 
-// Свои герои: ['Имя', 'ключ_картинки', 'str|agi|int|all', сложность 1-5]
-// Пример:  ['Мой Герой','my_hero','agi',3]
-// Картинки лягут в  https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/ключ.png
+// Свои герои: ['Имя', 'ключ_картинки', 'str|agi|int|all', сложность 1-5, 'позиции', 'Роли']
+// Пример: ['Мой Герой','my_hero','agi',3,'24',['Carry','Escape']]
 const CUSTOM_HEROES = [
-  // ['Мой Герой','my_hero','agi',3],
+  // ['Мой Герой','my_hero','agi',3,'24',['Carry','Escape']],
 ];
 
-// Кого убрать из общего списка (точные имена из игры)
+// Кого убрать из общего списка (точные английские имена)
 const EXCLUDE = [
   // 'Io',
 ];
+
+// Позиции героев (1 — кэрри, 2 — мид, 3 — оффлейн, 4 — полуподдержка, 5 — саппорт).
+// Строка цифр = все типичные позиции. Например '45' — играет на 4-й и 5-й.
+const POS = {
+  abaddon:'453', alchemist:'123', ancient_apparition:'54', antimage:'1',
+  arc_warden:'12', axe:'3', bane:'54', batrider:'324', beastmaster:'34',
+  bloodseeker:'12', bounty_hunter:'4', bristleback:'31', broodmother:'21',
+  centaur:'3', chaos_knight:'13', chen:'54', rattletrap:'43', crystal_maiden:'5',
+  dark_seer:'3', dark_willow:'45', dazzle:'54', death_prophet:'23', disruptor:'54',
+  doom_bringer:'3', dragon_knight:'32', drow_ranger:'1', earth_spirit:'4',
+  earthshaker:'34', elder_titan:'43', ember_spirit:'21', enchantress:'45',
+  enigma:'345', faceless_void:'1', furion:'241', gyrocopter:'14', hoodwink:'45',
+  huskar:'231', invoker:'2', wisp:'45', jakiro:'54', juggernaut:'12',
+  keeper_of_the_light:'54', kez:'12', kunkka:'342', legion_commander:'3',
+  leshrac:'234', lich:'5', life_stealer:'13', lina:'254', lion:'54', luna:'1',
+  lycan:'321', magnataur:'32', marci:'435', mars:'3', medusa:'1', meepo:'2',
+  mirana:'45', monkey_king:'214', morphling:'12', muerta:'15', naga_siren:'13',
+  necrolyte:'23', night_stalker:'34', nyx_assassin:'4', ogre_magi:'54',
+  omniknight:'534', oracle:'54', obsidian_destroyer:'2', pangolier:'243',
+  phantom_assassin:'1', phantom_lancer:'1', phoenix:'453', puck:'2', pudge:'45',
+  pugna:'452', queenofpain:'2', razor:'123', riki:'41', ringmaster:'4',
+  rubick:'45', sand_king:'34', shadow_demon:'54', nevermore:'2', shadow_shaman:'5',
+  shredder:'32', silencer:'54', skywrath_mage:'54', slardar:'341', slark:'1',
+  sniper:'12', spectre:'1', spirit_breaker:'4', storm_spirit:'2', sven:'13',
+  techies:'45', templar_assassin:'23', terrorblade:'1', tidehunter:'3',
+  tinker:'24', tiny:'231', treant:'54', troll_warlord:'1', tusk:'4',
+  abyssal_underlord:'3', undying:'543', ursa:'12', vengefulspirit:'45',
+  venomancer:'453', viper:'123', visage:'45', void_spirit:'2', warlock:'54',
+  weaver:'14', windrunner:'452', winter_wyvern:'54', witch_doctor:'54',
+  wraith_king:'134', zuus:'245', dawnbreaker:'35', snapfire:'54',
+  primal_beast:'324'
+};
+
+// Сложность (звёзды 1–5). Можно править под себя.
+const CPX = {
+  abaddon:1, alchemist:2, ancient_apparition:3, antimage:1, arc_warden:5, axe:1,
+  bane:2, batrider:3, beastmaster:3, bloodseeker:1, bounty_hunter:2,
+  bristleback:1, broodmother:3, centaur:2, chaos_knight:1, chen:5, rattletrap:3,
+  crystal_maiden:1, dark_seer:3, dark_willow:3, dazzle:2, death_prophet:2,
+  disruptor:2, doom_bringer:1, dragon_knight:1, drow_ranger:1, earth_spirit:5,
+  earthshaker:1, elder_titan:3, ember_spirit:4, enchantress:3, enigma:3,
+  faceless_void:2, furion:2, gyrocopter:1, hoodwink:3, huskar:1, invoker:5,
+  wisp:3, jakiro:2, juggernaut:1, keeper_of_the_light:2, kez:4, kunkka:3,
+  legion_commander:2, leshrac:2, lich:1, life_stealer:2, lina:2, lion:1,
+  luna:1, lycan:3, magnataur:3, marci:3, mars:3, medusa:3, meepo:5, mirana:2,
+  monkey_king:3, morphling:5, muerta:3, naga_siren:3, necrolyte:2,
+  night_stalker:1, nyx_assassin:3, ogre_magi:1, omniknight:1, oracle:3,
+  obsidian_destroyer:2, pangolier:3, phantom_assassin:1, phantom_lancer:2,
+  phoenix:3, puck:3, pudge:1, pugna:2, queenofpain:3, razor:2, riki:2,
+  ringmaster:3, rubick:4, sand_king:3, shadow_demon:3, nevermore:2,
+  shadow_shaman:1, shredder:2, silencer:2, skywrath_mage:1, slardar:1, slark:2,
+  sniper:1, spectre:1, spirit_breaker:1, storm_spirit:4, sven:1, techies:3,
+  templar_assassin:3, terrorblade:3, tidehunter:1, tinker:4, tiny:2, treant:1,
+  troll_warlord:1, tusk:3, abyssal_underlord:2, undying:2, ursa:1,
+  vengefulspirit:1, venomancer:1, viper:1, visage:5, void_spirit:4,
+  warlock:2, weaver:3, windrunner:2, winter_wyvern:2, witch_doctor:1,
+  wraith_king:1, zuus:1, dawnbreaker:2, snapfire:2, primal_beast:2
+};
 
 /* ============================================================ */
 
@@ -301,48 +393,149 @@ const ATTR = {
 };
 const ATTR_ORDER = ['str', 'agi', 'int', 'all'];
 
+const POS_RU = {
+  1: '1 — Кэрри', 2: '2 — Мид', 3: '3 — Оффлейн',
+  4: '4 — Полуподдержка', 5: '5 — Саппорт'
+};
+const ROLES = ['Carry','Support','Nuker','Disabler','Initiator','Durable','Escape','Pusher','Jungler'];
+const ROLES_RU = {
+  'Carry':'Кэрри','Support':'Поддержка','Nuker':'Нюкер','Disabler':'Дизейблер',
+  'Ganker':'Ганкер','Initiator':'Инициатор','Durable':'Танк','Escape':'Побег',
+  'Pusher':'Пушер','Jungler':'Джанглер'
+};
+
 const CDN = 'https://cdn.cloudflare.steamstatic.com';
 const heroImg     = k => `${CDN}/apps/dota2/images/dota_react/heroes/${k}.png`;
 const heroFullImg = k => `${CDN}/apps/dota2/images/heroes/${k}_full.png`;
 
 let heroes = [];
+let infoMap = null;
 
-// ===== Загрузка всех героев с API (актуальный список и атрибуты) =====
+// Текущие фильтры
+const selPos  = new Set();
+const selRole = new Set();
+let selAtk = 'all';
+
+// ===== Загрузка героев =====
 async function load() {
   try {
-    const res = await fetch('https://api.opendota.com/api/heroStats');
-    const stats = await res.json();
+    const [stats, info] = await Promise.all([
+      fetch('https://api.opendota.com/api/heroStats').then(r => r.json()),
+      fetch('https://api.opendota.com/api/heroes').then(r => r.json())
+    ]);
+    infoMap = {};
+    info.forEach(h => infoMap[h.localized_name] = h);
 
     heroes = stats
       .filter(s => s.img && !EXCLUDE.includes(s.localized_name))
-      .map(s => ({
-        n: s.localized_name,
-        key: s.img.split('/').pop().replace('.png', ''),
-        a: s.primary_attr,               // 'str' | 'agi' | 'int' | 'all' — как в игре
-        c: s.complexity || 0,            // сложность от Valve (1–3)
-        img: CDN + s.img
-      }));
+      .map(s => {
+        const key = s.img.split('/').pop().replace('.png', '');
+        const inf = infoMap[s.localized_name] || {};
+        const roles = inf.roles || [];
+        return {
+          n: s.localized_name,
+          key,
+          a: s.primary_attr,
+          c: CPX[key] || 0,
+          pos: (POS[key] || '').split('').map(Number),
+          roles,
+          atk: inf.attack_type || 'Melee',
+          img: CDN + s.img,
+          fullImg: heroFullImg(key)
+        };
+      });
   } catch (e) {
     document.getElementById('loadMsg').textContent =
       'Не удалось загрузить список героев. Проверьте интернет и обновите страницу.';
     return;
   }
 
-  // Добавляем своих героев из CUSTOM_HEROES
-  CUSTOM_HEROES.forEach(([n, k, a, c]) => {
+  // Свои герои
+  CUSTOM_HEROES.forEach(([n, k, a, c, pos, roles]) => {
     heroes.push({
-      n, k, a: a || 'all', c: c || 0,
+      n, key: k,
+      a: a || 'all',
+      c: c || (CPX[k] || 0),
+      pos: pos ? String(pos).split('').map(Number) : [],
+      roles: roles || [],
+      atk: 'Melee',
       img: heroImg(k),
       fullImg: heroFullImg(k)
     });
   });
 
+  document.getElementById('loadMsg').style.display = 'none';
+  buildFilters();
   renderGrid();
+  applyFilters();
+}
+
+// ===== Панель фильтров =====
+function buildFilters() {
+  const posWrap = document.getElementById('posBtns');
+  [1,2,3,4,5].forEach(p => {
+    const b = document.createElement('span');
+    b.className = 'chip pos-chip';
+    b.textContent = p;
+    b.title = POS_RU[p];
+    b.onclick = () => {
+      selPos.has(p) ? selPos.delete(p) : selPos.add(p);
+      b.classList.toggle('on');
+      applyFilters();
+    };
+    posWrap.appendChild(b);
+  });
+
+  const roleWrap = document.getElementById('roleBtns');
+  ROLES.forEach(r => {
+    const b = document.createElement('span');
+    b.className = 'chip';
+    b.textContent = ROLES_RU[r] || r;
+    b.onclick = () => {
+      selRole.has(r) ? selRole.delete(r) : selRole.add(r);
+      b.classList.toggle('on');
+      applyFilters();
+    };
+    roleWrap.appendChild(b);
+  });
+
+  const atkWrap = document.getElementById('atkBtns');
+  [['all','Любой'],['melee','Ближний'],['ranged','Дальний']].forEach(([v, t]) => {
+    const b = document.createElement('span');
+    b.className = 'chip' + (v === 'all' ? ' on' : '');
+    b.textContent = t;
+    b.onclick = () => {
+      selAtk = v;
+      atkWrap.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      applyFilters();
+    };
+    atkWrap.appendChild(b);
+  });
+}
+
+// ===== Фильтрация =====
+function matches(h) {
+  const posOK  = selPos.size === 0  || h.pos.some(p => selPos.has(p));
+  const roleOK = selRole.size === 0 || h.roles.some(r => selRole.has(r));
+  const atkOK  = selAtk === 'all'
+    || (selAtk === 'melee'  && h.atk === 'Melee')
+    || (selAtk === 'ranged' && h.atk === 'Ranged');
+  return posOK && roleOK && atkOK;
+}
+
+function applyFilters() {
+  let count = 0;
+  heroes.forEach(h => {
+    const ok = matches(h);
+    if (h.el) h.el.classList.toggle('dim', !ok);
+    if (ok) count++;
+  });
+  document.getElementById('fCount').textContent = count;
 }
 
 // ===== Отрисовка сетки =====
 function renderGrid() {
-  document.getElementById('loadMsg').style.display = 'none';
   const wrap = document.getElementById('gridWrap');
   wrap.innerHTML = '';
 
@@ -371,7 +564,7 @@ function renderGrid() {
   });
 }
 
-// ===== Рулетка =====
+// ===== Рулетка (только по отфильтрованным героям) =====
 const rFrame = document.getElementById('rFrame');
 const rImg   = document.getElementById('rImg');
 const rName  = document.getElementById('rName');
@@ -382,11 +575,16 @@ const randomBtn = document.getElementById('randomBtn');
 let spinning = false;
 
 function spinRoulette() {
-  if (spinning || !heroes.length) return;
+  if (spinning) return;
+  const pool = heroes.filter(matches);
+  if (!pool.length) {
+    rLabel.textContent = 'Под фильтры не попал ни один герой!';
+    return;
+  }
   spinning = true;
   randomBtn.disabled = true;
 
-  const target = heroes[Math.floor(Math.random() * heroes.length)];
+  const target = pool[Math.floor(Math.random() * pool.length)];
 
   roulette.classList.add('open');
   rFrame.classList.remove('won');
@@ -398,7 +596,7 @@ function spinRoulette() {
 
   (function nextTick() {
     tick++;
-    rImg.src = heroes[Math.floor(Math.random() * heroes.length)].img;
+    rImg.src = pool[Math.floor(Math.random() * pool.length)].img;
 
     if (tick < totalTicks) {
       setTimeout(nextTick, 60 + Math.pow(tick / totalTicks, 2.4) * 340);
@@ -436,13 +634,34 @@ function showHero(h) {
 
   document.getElementById('dDots').textContent = h.c ? '◆'.repeat(h.c) : '';
   document.getElementById('dName').textContent = h.n;
+  document.getElementById('dAtk').textContent = h.atk === 'Ranged' ? '🏹 Дальний бой' : '🗡 Ближний бой';
+
+  // Позиции героя
+  const posWrap = document.getElementById('dPositions');
+  posWrap.innerHTML = '';
+  h.pos.forEach(p => {
+    const b = document.createElement('span');
+    b.className = 'pos-badge p' + p;
+    b.textContent = p;
+    b.title = POS_RU[p];
+    posWrap.appendChild(b);
+  });
+
+  // Роли
+  const rolesEl = document.getElementById('dRoles');
+  rolesEl.innerHTML = '';
+  h.roles.forEach(r => {
+    const s = document.createElement('span');
+    s.textContent = ROLES_RU[r] || r;
+    rolesEl.appendChild(s);
+  });
 
   const art = document.getElementById('dArt');
   art.style.animation = 'none';
   art.offsetHeight;
   art.style.animation = '';
   art.onerror = () => {
-    if (art.src !== h.img) art.src = h.img;   // если большого арта нет — берём маленький
+    if (art.src !== h.img) art.src = h.img;
     else art.style.visibility = 'hidden';
   };
   art.style.visibility = 'visible';
