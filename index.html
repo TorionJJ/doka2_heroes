@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dota 2 — Сетка героев</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background: radial-gradient(1200px 700px at 50% 0%, #14322c 0%, #0b1d1a 45%, #060d0c 100%);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #d9e2dd;
+    padding: 20px;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ================= СЕТКА: 4 ФИКСИРОВАННЫЕ КОЛОНКИ КАК В ИГРЕ ================= */
+  .grid-wrap {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px;
+    max-width: 1720px;
+    margin: 0 auto;
+  }
+  @media (max-width: 1200px) { .grid-wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px)  { .grid-wrap { grid-template-columns: 1fr; } }
+
+  .col-h {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 800; font-size: 17px;
+    letter-spacing: 2px; margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .attr-dot {
+    width: 20px; height: 20px; border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 0 8px rgba(0,0,0,.6);
+  }
+  .attr-str { background: radial-gradient(circle at 35% 30%, #ff7a63, #b52a1f); }
+  .attr-agi { background: radial-gradient(circle at 35% 30%, #d3e878, #7f9c1f); }
+  .attr-int { background: radial-gradient(circle at 35% 30%, #7fd2f5, #1c6fbd); }
+  .attr-all { background: radial-gradient(circle at 35% 30%, #8fe6a0, #2e8f45); }
+
+  /* внутри группы — ровно 6 карточек в ряд, как на скрине */
+  .col-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+  }
+  @media (max-width: 640px) { .col-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  .hero-card {
+    position: relative;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: transform .12s, filter .12s;
+  }
+  .hero-card img {
+    width: 100%; aspect-ratio: 256/144;
+    object-fit: cover; object-position: center top;
+    border-radius: 4px;
+    display: block;
+    background: #1a2c28;
+  }
+  .hero-card:hover {
+    transform: translateY(-3px) scale(1.06);
+    filter: brightness(1.25);
+    z-index: 2;
+  }
+  .hero-card.sel {
+    outline: 3px solid #ffd700;
+    z-index: 3;
+    filter: brightness(1.3);
+    animation: pulse .5s infinite alternate;
+  }
+  @keyframes pulse {
+    from { box-shadow: 0 0 8px rgba(255,215,0,.4); }
+    to   { box-shadow: 0 0 26px rgba(255,215,0,.9); }
+  }
+
+  /* стрелка сложности */
+  .cpx {
+    position: absolute; left: 4px; bottom: 3px;
+    display: flex; flex-direction: column; align-items: center;
+    font-size: 11px; font-weight: 800; color: #fff;
+    text-shadow: 0 1px 3px #000, 0 0 4px #000;
+    pointer-events: none;
+  }
+  .cpx::after {
+    content: ''; width: 10px; height: 6px; margin-top: 1px;
+    background: #e6892e;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    filter: drop-shadow(0 1px 1px rgba(0,0,0,.8));
+  }
+
+  .random-row { text-align: center; margin: 34px 0 10px; }
+  .random-btn {
+    padding: 17px 52px;
+    font-size: 21px; font-weight: 800; letter-spacing: 2px;
+    color: #fff; text-transform: uppercase;
+    background: linear-gradient(135deg, #2f9e44, #1d6f3f);
+    border: 2px solid #58c96f;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 0 30px rgba(64,200,100,.35);
+    transition: transform .12s, filter .12s;
+  }
+  .random-btn:hover { filter: brightness(1.2); transform: scale(1.03); }
+  .random-btn:disabled { filter: grayscale(.7); cursor: wait; }
+
+  #loadMsg { text-align: center; color: #9fc7ba; padding: 40px 0; font-size: 16px; }
+
+  /* ================= РУЛЕТКА ================= */
+  #roulette {
+    position: fixed; inset: 0; z-index: 20;
+    display: none;
+    align-items: center; justify-content: center;
+    background: rgba(4,10,9,.92);
+    backdrop-filter: blur(6px);
+  }
+  #roulette.open { display: flex; }
+
+  .r-stage { text-align: center; }
+  .r-frame {
+    position: relative;
+    width: 360px; height: 202px;
+    margin: 0 auto 20px;
+    border-radius: 8px;
+    border: 2px solid #3a5a52;
+    overflow: hidden;
+    background: #0a1512;
+    box-shadow: 0 0 60px rgba(64,200,100,.25), inset 0 0 40px rgba(0,0,0,.7);
+  }
+  .r-frame img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  .r-frame::after {
+    content: '';
+    position: absolute; top: 0; bottom: 0; width: 40%;
+    background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,.10) 50%, transparent 100%);
+    animation: sheen .6s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes sheen { from { left: -50%; } to { left: 110%; } }
+
+  .r-frame.won {
+    border-color: #ffd700;
+    box-shadow: 0 0 70px rgba(255,215,0,.55);
+    animation: winflash .45s ease;
+  }
+  @keyframes winflash {
+    0%   { filter: brightness(2.4); transform: scale(1.06); }
+    100% { filter: brightness(1);   transform: scale(1); }
+  }
+
+  .r-label {
+    font-size: 14px; letter-spacing: 3px;
+    text-transform: uppercase; color: #9fc7ba;
+    margin-bottom: 14px;
+  }
+  .r-name {
+    font-size: 32px; font-weight: 900;
+    text-transform: uppercase; letter-spacing: 2px;
+    color: #ffd700; min-height: 40px;
+    text-shadow: 0 0 20px rgba(255,215,0,.4);
+    opacity: 0; transition: opacity .25s;
+  }
+  .r-name.show { opacity: 1; }
+
+  /* ================= ЭКРАН ГЕРОЯ ================= */
+  #backBtn {
+    position: fixed; top: 18px; left: 18px; z-index: 5;
+    padding: 10px 18px; border-radius: 8px;
+    background: rgba(10,25,22,.8); border: 1px solid #3a5a52;
+    color: #cfe3dc; font-size: 15px; cursor: pointer;
+  }
+  #backBtn:hover { border-color: #6fae9e; color: #fff; }
+
+  .d-screen {
+    min-height: 90vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    gap: 10px;
+  }
+  .d-attrrow {
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px; margin-bottom: 6px;
+  }
+  .d-diamonds { letter-spacing: 3px; color: #cfd8d4; font-size: 16px; }
+
+  .d-name {
+    font-size: clamp(36px, 6vw, 72px);
+    font-weight: 900;
+    text-transform: uppercase; letter-spacing: 3px;
+    color: #fff; line-height: 1.05;
+    text-shadow: 0 0 30px rgba(0,0,0,.8);
+    animation: fadeUp .5s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .d-art {
+    height: min(60vh, 540px);
+    max-width: 90vw;
+    object-fit: contain; object-position: bottom;
+    filter: drop-shadow(0 0 80px rgba(30,220,120,.15));
+    animation: artIn .7s cubic-bezier(.2,.7,.3,1);
+  }
+  @keyframes artIn {
+    from { opacity: 0; transform: scale(.88); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .d-buttons { display: flex; gap: 14px; margin-top: 26px; justify-content: center; }
+  .d-buttons button {
+    padding: 12px 30px; border-radius: 8px;
+    font-size: 16px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; cursor: pointer;
+    transition: filter .12s, transform .12s;
+  }
+  .d-buttons button:hover { filter: brightness(1.2); transform: translateY(-2px); }
+
+  #againBtn {
+    background: linear-gradient(135deg, #2f9e44, #1d6f3f);
+    border: 2px solid #58c96f; color: #fff;
+    box-shadow: 0 0 22px rgba(64,200,100,.3);
+  }
+  #backGridBtn {
+    background: rgba(255,255,255,.06);
+    border: 1px solid #3a5a52; color: #cfe3dc;
+  }
+</style>
+</head>
+<body>
+
+<div id="gridScreen" class="screen active">
+  <div id="loadMsg">Загружаем героев...</div>
+  <div class="grid-wrap" id="gridWrap"></div>
+  <div class="random-row">
+    <button class="random-btn" id="randomBtn">Случайный выбор</button>
+  </div>
+</div>
+
+<div id="detailScreen" class="screen">
+  <button id="backBtn">&larr; К сетке</button>
+  <div class="d-screen">
+    <div class="d-attrrow">
+      <span class="attr-dot" id="dAttrDot"></span>
+      <span class="d-diamonds" id="dDots"></span>
+    </div>
+    <h1 class="d-name" id="dName"></h1>
+    <img id="dArt" class="d-art" alt="">
+    <div class="d-buttons">
+      <button id="againBtn">🎲 Ещё раз</button>
+      <button id="backGridBtn">Выбрать из сетки</button>
+    </div>
+  </div>
+</div>
+
+<div id="roulette">
+  <div class="r-stage">
+    <div class="r-label" id="rLabel">Выбираем героя...</div>
+    <div class="r-frame" id="rFrame"><img id="rImg" alt=""></div>
+    <div class="r-name" id="rName"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   БЛОК НАСТРОЕК — здесь вы добавляете и убираете героев
+   ============================================================ */
+
+// Свои герои: ['Имя', 'ключ_картинки', 'str|agi|int|all', сложность 1-5]
+// Пример:  ['Мой Герой','my_hero','agi',3]
+// Картинки лягут в  https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/ключ.png
+const CUSTOM_HEROES = [
+  // ['Мой Герой','my_hero','agi',3],
+];
+
+// Кого убрать из общего списка (точные имена из игры)
+const EXCLUDE = [
+  // 'Io',
+];
+
+/* ============================================================ */
+
+const ATTR = {
+  str: { t: 'СИЛА',          dot: 'attr-str' },
+  agi: { t: 'ЛОВКОСТЬ',      dot: 'attr-agi' },
+  int: { t: 'ИНТЕЛЛЕКТ',     dot: 'attr-int' },
+  all: { t: 'УНИВЕРСАЛЬНЫЕ', dot: 'attr-all' }
+};
+const ATTR_ORDER = ['str', 'agi', 'int', 'all'];
+
+const CDN = 'https://cdn.cloudflare.steamstatic.com';
+const heroImg     = k => `${CDN}/apps/dota2/images/dota_react/heroes/${k}.png`;
+const heroFullImg = k => `${CDN}/apps/dota2/images/heroes/${k}_full.png`;
+
+let heroes = [];
+
+// ===== Загрузка всех героев с API (актуальный список и атрибуты) =====
+async function load() {
+  try {
+    const res = await fetch('https://api.opendota.com/api/heroStats');
+    const stats = await res.json();
+
+    heroes = stats
+      .filter(s => s.img && !EXCLUDE.includes(s.localized_name))
+      .map(s => ({
+        n: s.localized_name,
+        key: s.img.split('/').pop().replace('.png', ''),
+        a: s.primary_attr,               // 'str' | 'agi' | 'int' | 'all' — как в игре
+        c: s.complexity || 0,            // сложность от Valve (1–3)
+        img: CDN + s.img
+      }));
+  } catch (e) {
+    document.getElementById('loadMsg').textContent =
+      'Не удалось загрузить список героев. Проверьте интернет и обновите страницу.';
+    return;
+  }
+
+  // Добавляем своих героев из CUSTOM_HEROES
+  CUSTOM_HEROES.forEach(([n, k, a, c]) => {
+    heroes.push({
+      n, k, a: a || 'all', c: c || 0,
+      img: heroImg(k),
+      fullImg: heroFullImg(k)
+    });
+  });
+
+  renderGrid();
+}
+
+// ===== Отрисовка сетки =====
+function renderGrid() {
+  document.getElementById('loadMsg').style.display = 'none';
+  const wrap = document.getElementById('gridWrap');
+  wrap.innerHTML = '';
+
+  ATTR_ORDER.forEach(attr => {
+    const list = heroes.filter(h => h.a === attr).sort((x, y) => x.n.localeCompare(y.n));
+    if (!list.length) return;
+
+    const col = document.createElement('div');
+    col.innerHTML = `
+      <div class="col-h"><span class="attr-dot ${ATTR[attr].dot}"></span>${ATTR[attr].t}</div>
+      <div class="col-grid"></div>`;
+    const grid = col.querySelector('.col-grid');
+
+    list.forEach(h => {
+      const card = document.createElement('div');
+      card.className = 'hero-card';
+      card.title = h.n;
+      card.innerHTML = `<img src="${h.img}" alt="${h.n}" loading="lazy">` +
+        (h.c ? `<div class="cpx">${h.c}</div>` : '');
+      card.querySelector('img').onerror = function () { this.style.visibility = 'hidden'; };
+      card.onclick = () => showHero(h);
+      h.el = card;
+      grid.appendChild(card);
+    });
+    wrap.appendChild(col);
+  });
+}
+
+// ===== Рулетка =====
+const rFrame = document.getElementById('rFrame');
+const rImg   = document.getElementById('rImg');
+const rName  = document.getElementById('rName');
+const rLabel = document.getElementById('rLabel');
+const roulette = document.getElementById('roulette');
+const randomBtn = document.getElementById('randomBtn');
+
+let spinning = false;
+
+function spinRoulette() {
+  if (spinning || !heroes.length) return;
+  spinning = true;
+  randomBtn.disabled = true;
+
+  const target = heroes[Math.floor(Math.random() * heroes.length)];
+
+  roulette.classList.add('open');
+  rFrame.classList.remove('won');
+  rName.classList.remove('show');
+  rLabel.textContent = 'Выбираем героя...';
+
+  let tick = 0;
+  const totalTicks = 24;
+
+  (function nextTick() {
+    tick++;
+    rImg.src = heroes[Math.floor(Math.random() * heroes.length)].img;
+
+    if (tick < totalTicks) {
+      setTimeout(nextTick, 60 + Math.pow(tick / totalTicks, 2.4) * 340);
+    } else {
+      rImg.src = target.img;
+      rFrame.classList.add('won');
+      rName.textContent = target.n;
+      rName.classList.add('show');
+      rLabel.textContent = 'Ваш герой!';
+
+      heroes.forEach(x => x.el && x.el.classList.remove('sel'));
+      if (target.el) target.el.classList.add('sel');
+
+      setTimeout(() => {
+        roulette.classList.remove('open');
+        spinning = false;
+        randomBtn.disabled = false;
+        showHero(target);
+      }, 1300);
+    }
+  })();
+}
+
+randomBtn.onclick = spinRoulette;
+
+// ===== Экран героя =====
+function showHero(h) {
+  document.getElementById('gridScreen').classList.remove('active');
+  document.getElementById('detailScreen').classList.add('active');
+  window.scrollTo(0, 0);
+
+  const dot = document.getElementById('dAttrDot');
+  dot.className = 'attr-dot ' + ATTR[h.a].dot;
+  dot.title = ATTR[h.a].t;
+
+  document.getElementById('dDots').textContent = h.c ? '◆'.repeat(h.c) : '';
+  document.getElementById('dName').textContent = h.n;
+
+  const art = document.getElementById('dArt');
+  art.style.animation = 'none';
+  art.offsetHeight;
+  art.style.animation = '';
+  art.onerror = () => {
+    if (art.src !== h.img) art.src = h.img;   // если большого арта нет — берём маленький
+    else art.style.visibility = 'hidden';
+  };
+  art.style.visibility = 'visible';
+  art.src = h.fullImg || h.img;
+}
+
+document.getElementById('againBtn').onclick = () => {
+  document.getElementById('detailScreen').classList.remove('active');
+  document.getElementById('gridScreen').classList.add('active');
+  spinRoulette();
+};
+
+document.getElementById('backBtn').onclick =
+document.getElementById('backGridBtn').onclick = () => {
+  document.getElementById('detailScreen').classList.remove('active');
+  document.getElementById('gridScreen').classList.add('active');
+  heroes.forEach(h => h.el && h.el.classList.remove('sel'));
+};
+
+load();
+</script>
+</body>
+</html>
